@@ -38,7 +38,7 @@ make_problem :: proc(doc: ^Doc, at: Pos, format: string, args: ..any) -> Problem
 		}
 	}
 	text := fmt.tprintf(format, ..args)
-	log.warnf("hocon: %q:%d:%d: %s", file, line, column, text)
+	log.warnf("%q:%d:%d: %s", file, line, column, text)
 	return Problem{file = file, line = line, column = column, text = text}
 }
 json_tag_info :: proc(tag: reflect.Struct_Tag) -> (name: string, omitempty: bool) {
@@ -60,7 +60,7 @@ add_field :: proc(doc: ^Doc, obj: ^Object, key: string, key_at: Pos, val: Node) 
 	append(&obj.fields, field)
 }
 parse_doc :: proc(doc: ^Doc, text: string) -> Error {
-	log.debugf("hocon: parsing %q (%d bytes)", doc.options.file, len(text))
+	log.debugf("parsing %q (%d bytes)", doc.options.file, len(text))
 	src_text := strings.clone(text, doc.alloc)
 	doc.sources = make([dynamic]Source, doc.alloc)
 	append(&doc.sources, Source{name = doc.options.file, text = src_text})
@@ -131,11 +131,11 @@ parse_include :: proc(p: ^Parser, obj: ^Object, depth: int) -> Error {
 	text, found := doc.options.include(doc.options.data, from, name)
 	if !found {
 		if required { return make_problem(doc, inc_at, "required include %q not found", name) }
-		log.warnf("hocon: optional include %q from %q was not found", name, from)
+		log.warnf("optional include %q from %q was not found", name, from)
 		return nil
 	}
 	if depth+1 > MAX_DEPTH { return fail(p, "includes nested deeper than %d", MAX_DEPTH) }
-	log.debugf("hocon: parsing include %q from %q (%d bytes)", name, from, len(text))
+	log.debugf("parsing include %q from %q (%d bytes)", name, from, len(text))
 	src_text := strings.clone(text, doc.alloc)
 	append(&doc.sources, Source{name = strings.clone(name, doc.alloc), text = src_text, included = true})
 	site := concat_path(p.scope, nil, doc.alloc)

@@ -7,7 +7,7 @@ make_node :: proc(doc: ^Doc, at: Pos, value: Value) -> ^Node {
 	return new_clone(Node{at = at, value = value}, doc.alloc)
 }
 resolve_doc :: proc(doc: ^Doc) -> (root: Node, err: Error) {
-	log.debugf("hocon: resolving %q across %d source(s)", doc.options.file, len(doc.sources))
+	log.debugf("resolving %q across %d source(s)", doc.options.file, len(doc.sources))
 	r := Resolver{doc = doc}
 	if obj, ok := doc.root.value.(^Object); ok { r.root = obj }
 	return materialize(&r, doc.root, 0)
@@ -62,7 +62,7 @@ eval_ref :: proc(r: ^Resolver, at: Pos, ref: ^Ref) -> (res: ^Node, ok: bool, err
 	if !ok && !ref.previous && r.doc.options.env != nil {
 		name := strings.join(ref.path, ".", context.temp_allocator)
 		if value, found := r.doc.options.env(r.doc.options.data, name); found {
-			log.debug("hocon: resolved substitution from the environment")
+			log.debug("resolved substitution from the environment")
 			res, ok = make_node(r.doc, at, value), true
 		}
 	}

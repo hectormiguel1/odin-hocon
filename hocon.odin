@@ -27,12 +27,12 @@ unmarshal_any :: proc(text: string, ptr: any, options := Options{}, allocator :=
 	v := reflect.any_base(ptr)
 	bad_target := Problem{file = options.file, line = 1, column = 1, text = "target must be a non-nil pointer"}
 	if v.data == nil || v.id == nil {
-		log.warnf("hocon: %q: %s", options.file, bad_target.text)
+		log.warnf("%q: %s", options.file, bad_target.text)
 		return bad_target
 	}
 	ti, is_ptr := type_info_of(v.id).variant.(^runtime.Type_Info_Pointer)
 	if !is_ptr || ti.elem == nil || (^rawptr)(v.data)^ == nil {
-		log.warnf("hocon: %q: %s", options.file, bad_target.text)
+		log.warnf("%q: %s", options.file, bad_target.text)
 		return bad_target
 	}
 	doc: Doc
@@ -45,10 +45,10 @@ unmarshal_any :: proc(text: string, ptr: any, options := Options{}, allocator :=
 	emit_json(&doc, root, &b, &spans) or_return
 	flags: json.Unmarshal_Flags = {.Skip_Validation}
 	if options.unknown == .Refuse { flags += {.Disallow_Unknown_Fields} }
-	log.debugf("hocon: decoding %q into %v", options.file, ti.elem.id)
+	log.debugf("decoding %q into %v", options.file, ti.elem.id)
 	jerr := json.unmarshal_any(transmute([]byte)strings.to_string(b), ptr, .JSON, allocator, flags)
 	if jerr != nil { return map_json_error(&doc, jerr, spans[:], allocator) }
-	log.infof("hocon: decoded %q into %v", options.file, ti.elem.id)
+	log.infof("decoded %q into %v", options.file, ti.elem.id)
 	return nil
 }
 to_json :: proc(text: string, options := Options{}, allocator := context.allocator) -> (data: string, err: Error) {
@@ -59,7 +59,7 @@ to_json :: proc(text: string, options := Options{}, allocator := context.allocat
 	b := strings.builder_make(allocator)
 	defer if err != nil { strings.builder_destroy(&b) }
 	emit_json(&doc, root, &b, nil) or_return
-	log.infof("hocon: converted %q to JSON (%d bytes)", options.file, strings.builder_len(b))
+	log.infof("converted %q to JSON (%d bytes)", options.file, strings.builder_len(b))
 	return strings.to_string(b), nil
 }
 @(private="file")

@@ -9,17 +9,17 @@ import "core:slice"
 import "core:strings"
 // HOCON for `v`. A `doc:"..."` tag becomes a comment above its field.
 marshal :: proc(v: any, allocator := context.allocator) -> (text: string, err: json.Marshal_Error) {
-	log.debugf("hocon: marshaling %v", v.id)
+	log.debugf("marshaling %v", v.id)
 	b := strings.builder_make(allocator)
 	defer if err != nil {
-		log.errorf("hocon: could not marshal %v: %v", v.id, err)
+		log.errorf("could not marshal %v: %v", v.id, err)
 		strings.builder_destroy(&b)
 	}
 	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
 	w := strings.to_writer(&b)
 	if v == nil { io.write_string(w, "null") or_return } else { write_block(w, v, 0) or_return }
 	text = strings.to_string(b)
-	log.infof("hocon: marshaled %v (%d bytes)", v.id, len(text))
+	log.infof("marshaled %v (%d bytes)", v.id, len(text))
 	return
 }
 @(private="file")
