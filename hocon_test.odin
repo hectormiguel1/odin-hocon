@@ -130,8 +130,8 @@ expect_json :: proc(t: ^testing.T, name, hocon_text, want_text: string, opts := 
 test_lightbend_equiv :: proc(t: ^testing.T) {
 	tracked(t, proc(t: ^testing.T) {
 		dirs := [?]string{
-			"tests/lightbend/equiv01", "tests/lightbend/equiv02",
-			"tests/lightbend/equiv04", "tests/lightbend/equiv05",
+			#directory + "/tests/lightbend/equiv01", #directory + "/tests/lightbend/equiv02",
+			#directory + "/tests/lightbend/equiv04", #directory + "/tests/lightbend/equiv05",
 		}
 		tested := 0
 		for dir in dirs {
