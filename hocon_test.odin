@@ -1,3 +1,4 @@
+#+test
 package hocon
 
 import "core:encoding/json"
